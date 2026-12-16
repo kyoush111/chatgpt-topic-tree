@@ -145,10 +145,11 @@ function resolveBatchDecision(decision, aliases) {
 }
 
 function publicSettings(settings) {
-  return { model: settings?.model ?? DEFAULT_MODEL, hasKey: Boolean(settings?.apiKey) };
+  return { topK: settings?.topK ?? 8, model: settings?.model ?? DEFAULT_MODEL, hasKey: Boolean(settings?.apiKey) };
 }
 
-export function updateSettings({ model, apiKey, removeKey = false }) {
+export function updateSettings({ model, apiKey, removeKey = false, topK = 8 }) {
+  if (!Number.isInteger(topK) || topK < 1 || topK > 100) throw new Error("候选数应在 1 到 100 之间。");
   if (typeof model !== "string" || !/^[A-Za-z0-9_.:-]{1,120}$/.test(model) ||
     typeof apiKey !== "string" || (apiKey && !/^\S{1,800}$/u.test(apiKey))) {
     throw new Error("请检查模型名称和 API 密钥格式。");
@@ -156,7 +157,7 @@ export function updateSettings({ model, apiKey, removeKey = false }) {
   return write(["settings"], async ({ settings }) => {
     const old = await result(settings.get("model"));
     const value = {
-      id: "model", model,
+      id: "model", model, topK,
       apiKey: removeKey ? "" : apiKey || old?.apiKey || "",
       revision: (old?.revision ?? 0) + 1,
     };
@@ -676,6 +677,7 @@ export function nextJob(id) {
       settings, epoch: conversation.epoch, graphRevision: conversation.graphRevision, tree,
       rebuilding: Boolean(conversation.rebuild), experimentSource: conversation.experimentSource ?? null,
       experiment, profiles: experiment?.embedding ? topicCentroids(rounds) : null,
+      indexed: rounds.filter(r=>r.status==="filed" && r.vector && r.vectorDigest),
     };
     if (context.rebuilding && rounds.slice(0, round ? rounds.indexOf(round) : rounds.length)
       .some((item) => item.status === "failed")) return null;
@@ -809,6 +811,7 @@ async function applyJob(id, job, outcome, stores) {
         return true;
       }
       for (const [offset, round] of resolved.entries()) {
+        round.vector=outcome.vectors[offset]; round.vectorDigest=outcome.digest;
         rounds[index + offset] = round;
         await result(stores.rounds.put(round));
       }
@@ -832,7 +835,7 @@ async function applyJob(id, job, outcome, stores) {
     }
     const tree = await result(stores.trees.get(id)) ?? emptyTree(id);
     applyDecision(tree, current, outcome.decision);
-    if (outcome.vector && current.status === "filed") current.vector = outcome.vector;
+    if (outcome.vector) { current.vector = outcome.vector; current.vectorDigest = outcome.digest; }
     current.failure = null;
     current.stats = outcome.stats;
     await result(stores.rounds.put(current));

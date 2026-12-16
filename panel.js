@@ -255,7 +255,7 @@ function progressCard(counts, activity) {
       "等待网页核验。也可导入完整历史，或切换到当前页优先。";
   }
   else if (activity?.kind === "hierarchy") status = "正在重整话题层级";
-  else if (counts.analyzing) status = counts.analyzing === 1 ? "等待 DeepSeek 回复" : "等待 DeepSeek 返回这批分析";
+  else if (counts.analyzing) status = counts.analyzing === 1 ? "Ollama 筛选与 DeepSeek 归类中" : "正在批量向量化与归类";
   else if (counts.retrying) status = "等待自动重试";
   else if (counts.queued && counts.failed) status = "仍有问答排队。可在「待确认」查看失败原因。";
   else if (counts.queued) status = "等待开始分析";
@@ -850,7 +850,7 @@ function render() {
         button("配置 DeepSeek", "primary", openSettings, "setup-settings")));
     } else if (!view.enabled) {
       nodes.push(notice(view.rounds.length ? "自动整理已暂停" : "整理当前对话",
-        "默认先核验网页历史，再从第一轮整理。文字问答和话题摘要会发送给 DeepSeek，可能产生 API 费用。",
+        "Ollama 在本机筛选话题。默认先核验网页历史，再从第一轮整理。文字问答和话题摘要会发送给 DeepSeek，可能产生 API 费用。",
         trackingButton(true)));
       if (!view.rounds.length) nodes.push(historyModeControl());
     }
@@ -896,7 +896,20 @@ function render() {
   }
 }
 
+const localOrigin="http://localhost/*";
+byId("probe").onclick=async()=>{
+  const out=byId("probe-result");
+  out.textContent="正在测试本机向量模型…";
+  try{
+    if(!await chrome.permissions.request({origins:[localOrigin]}))throw new Error("未授权本机连接");
+    const result=await call("checkLocal");
+    out.textContent="连接成功 · "+result.dimensions+" 维";
+  }catch(e){out.textContent=e.message;}
+};
 function openSettings() {
+  byId("origin").value=location.origin;
+  byId("top-k").value=view?.settings?.topK??8;
+  byId("probe-result").textContent="";
   if (dialog.open) return;
   const settings = view?.settings;
   keyInput.value = "";
@@ -917,11 +930,11 @@ async function saveSettings(removeKey = false) {
     if (!removeKey && !keyInput.value.trim() && !view?.settings.hasKey) {
       throw new Error("请填写 DeepSeek API 密钥。");
     }
-    if (!removeKey && !(await chrome.permissions.request({ origins: [MODEL_ORIGIN] }))) {
-      throw new Error("请允许扩展连接 DeepSeek。");
+    if (!removeKey && !(await chrome.permissions.request({ origins: [MODEL_ORIGIN,localOrigin] }))) {
+      throw new Error("请允许扩展连接 DeepSeek 和本机 Ollama。");
     }
     await call("saveSettings", {
-      apiKey: keyInput.value.trim(),
+      topK:removeKey?8:Number(byId("top-k").value), apiKey: keyInput.value.trim(),
       model: removeKey ? view?.settings.model ?? DEFAULT_MODEL : modelInput.value.trim(),
       removeKey,
     });

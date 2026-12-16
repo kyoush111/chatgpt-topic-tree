@@ -28,7 +28,7 @@
   </dialog>
   <dialog id="settings-dialog" aria-labelledby="settings-title">
     <form id="settings-form">
-      <h2 id="settings-title">DeepSeek 设置</h2>
+      <h2 id="settings-title">DeepSeek + Ollama</h2>
       <p class="muted">整理会把已启用对话的文字问答和话题摘要发送给 DeepSeek。</p>
 
       <label for="api-key">API 密钥</label>
@@ -37,6 +37,13 @@
 
       <label for="model">模型名称</label>
       <input id="model" type="text" autocomplete="off" spellcheck="false" maxlength="120" required>
+      <label for="top-k">每轮候选话题数（1–100）</label>
+      <input id="top-k" type="number" min="1" max="100" required value="8">
+      <label for="origin">本机 Ollama · nomic-embed-text:latest</label>
+      <p class="muted">问答片段在本机向量化。若提示来源被拒，请将下方地址加入 OLLAMA_ORIGINS 后重启 Ollama。</p>
+      <input id="origin" readonly>
+      <button id="probe" type="button" class="secondary small">测试 Ollama 连接</button>
+      <p id="probe-result" role="status"></p>
       <p id="settings-error" class="field-error" role="alert" hidden></p>
 
       <div class="dialog-actions">

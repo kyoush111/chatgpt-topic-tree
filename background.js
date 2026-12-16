@@ -1,5 +1,7 @@
 import "./shared-route.js";
-import { allTopicsProvider } from "./candidates.js";
+import {topicCentroids} from "./embedding.js";
+const localModel="nomic-embed-text:latest";
+import { allTopicsProvider, shortlist } from "./candidates.js";
 import { classifyBatch, classifyTurn, organizeTopics, MODEL_ORIGIN } from "./classifier.js";
 import { hasId } from "./domain.js";
 import { acceptWebIssue, acceptWebPayload, collectWebSample, webSampleProgress } from "./web-sample-session.js";
@@ -63,7 +65,7 @@ async function wakeLater(id, time) {
 }
 
 async function processQueue(id, signal) {
-  let verifiedEmbedding = false;
+  let local;
   while (!signal.aborted) {
     const job = await nextJob(id);
     if (!job || signal.aborted) return;
@@ -124,24 +126,15 @@ async function processQueue(id, signal) {
         if (mode !== "embedding-only" && !(await chrome.permissions.contains({ origins: [MODEL_ORIGIN] }))) {
           throw Object.assign(new Error("请在模型设置中重新允许访问 DeepSeek。"), { code: "settings" });
         }
-        const embedding = job.experiment?.embedding;
-        if (embedding && !verifiedEmbedding) {
-          const installed = await embeddingConnection(embedding.model, signal);
-          if (installed.digest !== embedding.digest) {
-            throw Object.assign(new Error("Ollama 模型版本发生变化，请用同一个模型重新采集。"), { code: "settings" });
-          }
-          verifiedEmbedding = true;
-        }
-        if (job.kind === "hierarchy" && mode === "embedding-only") {
-          outcome = { hierarchy: embeddingHierarchy(job.profiles, embedding.parentThreshold) };
-        } else if (job.kind === "hierarchy") {
+        if (job.kind === "hierarchy") {
           outcome = { hierarchy: await organizeTopics({
             topics: job.tree.nodes.filter((node) => node.active),
             title: job.title, questions: job.questions, relations: job.tree.relations,
             settings: job.settings, signal, observe,
           }) };
         } else {
-          outcome = await analyzeRound(job, signal, observe, embeddingObserver, attempt);
+          local ??= await embeddingConnection(localModel,signal);
+          outcome = await analyzeRound(job, signal, local);
         }
       } catch (error) {
         outcome = { failure: {
@@ -162,35 +155,21 @@ async function processQueue(id, signal) {
   }
 }
 
-async function analyzeRound(job, signal, observe, embeddingObserver, attempt) {
-  const mode = job.experiment?.method;
-  const embedding = job.experiment?.embedding;
-  const vector = embedding ? await embedRound(job.raw, embedding, signal, embeddingObserver) : null;
-  const ranking = vector ? rankTopics(vector, job.profiles) : null;
-  if (ranking) {
-    attempt.embedding.ranking = ranking.map(({ id, score }) => ({ id, score }));
-  }
-  if (mode === "embedding-only") {
-    return { vector, decision: embeddingDecision(ranking, embedding.assignThreshold, job.round.sequence) };
-  }
-  const available = await candidateProvider.getCandidates({
-    raw: job.raw, topics: job.tree.nodes, relations: job.tree.relations,
-  });
-  const byId = ranking ? new Map(available.map((topic) => [topic.id, topic])) : null;
-  const selected = ranking ? new Set(ranking.slice(0, embedding.topK).map(({ id }) => id)) : null;
-  const candidates = selected ? [...selected].map((id) => byId.get(id)).filter(Boolean).map((topic) => ({
-    ...topic, parentId: selected.has(topic.parentId) ? topic.parentId : null,
-    relations: topic.relations.filter(({ targetId }) => selected.has(targetId)),
-  })) : available;
+async function analyzeRound(job,signal,local) {
+  const vectors=[];
+  for(const {raw} of job.entries) vectors.push(await embedRound(raw,local,signal));
+  const profiles=topicCentroids(job.indexed.filter(r=>r.vectorDigest===local.digest));
+  const available=await candidateProvider.getCandidates({topics:job.tree.nodes,relations:job.tree.relations});
+  const candidates=shortlist(available,profiles,vectors,job.settings.topK??8);
   signal.throwIfAborted();
   const parameters = { candidates, settings: job.settings, signal };
   const outcome = job.entries.length > 1
     ? await classifyBatch({ ...parameters, entries: job.entries })
     : await classifyTurn({
-      ...parameters, raw: job.raw, previous: job.previous, observe, repair: job.round.failure?.code === "format",
+      ...parameters, raw: job.raw, previous: job.previous, repair: job.round.failure?.code === "format",
     });
-  outcome.stats.candidateProvider = job.experiment?.candidateProvider ?? candidateProvider.name;
-  return { ...outcome, vector };
+  outcome.stats.candidateProvider = "ollama-centroid";
+  return { ...outcome, vector:vectors[0], vectors, digest:local.digest };
 }
 
 async function embeddingConnection(model, signal = AbortSignal.timeout(35_000)) {
@@ -281,7 +260,7 @@ async function contentRequest(message, sender) {
 const panelCommands = new Set([
   "getView", "saveSettings", "setCapture", "setHistoryMode", "jump", "readOriginal", "retry", "review", "organize",
   "importVerifiedHistory", "cancelVerifiedRebuild",
-  "webOrganize",
+  "webOrganize", "checkLocal",
   
 ]);
 const contentCommands = new Set([
@@ -291,6 +270,11 @@ const contentCommands = new Set([
 async function panelRequest(message, sender) {
   if (sender.id !== chrome.runtime.id || sender.url?.split("?")[0] !== panelUrl) throw new Error("请求来源无效。");
 
+  if (message.type === "checkLocal") {
+    const local=await embeddingConnection(localModel);
+    const vector=await embedRound({question:{text:"什么是线性空间？"},answer:{text:"向量空间。"}},local,AbortSignal.timeout(35000));
+    return {dimensions:vector.length};
+  }
   if (message.type === "saveSettings") {
     if (!message.removeKey && !(await chrome.permissions.contains({ origins: [MODEL_ORIGIN] }))) {
       throw new Error("需要允许扩展连接 DeepSeek 才能保存。");
