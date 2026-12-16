@@ -280,7 +280,7 @@ async function contentRequest(message, sender) {
 const panelCommands = new Set([
   "getView", "saveSettings", "setCapture", "setHistoryMode", "jump", "readOriginal", "retry", "review", "organize",
   "importVerifiedHistory", "cancelVerifiedRebuild",
-  "startExperiment", "stopExperiment", "experimentReport", "verifyWebSample",
+  "startExperiment", "stopExperiment", "experimentReport", "verifyWebSample", "webOrganize",
   "getEmbeddingSettings", "saveEmbeddingSettings", "testEmbedding",
 ]);
 const contentCommands = new Set([
@@ -332,6 +332,20 @@ async function panelRequest(message, sender) {
   }
   if (!id || id !== message.conversationId) throw new Error("当前标签页的对话已经切换。");
 
+  if (message.type === "webOrganize") {
+    const before = await getCaptureState(id);
+    if (!before.enabled || before.rebuilding) throw new Error("请先启用整理并完成当前重建。");
+    try {
+      const sample = await collectWebSample(tab, id);
+      const stored = await getWebSample(id, sample.id);
+      if (conversationIdForUrl((await getTab(tab.id))?.url) !== id) throw new Error("已切换对话，未开始重建。");
+      const state = await importVerifiedHistory(id, stored.archive, before.epoch);
+      running.get(id)?.abort();
+      void updateCaptureTabs(id, state).catch(() => {});
+      kick(id);
+      return sample;
+    } finally { notify(id); }
+  }
   if (message.type === "verifyWebSample") {
     try {
       return await collectWebSample(tab, id);

@@ -365,3 +365,16 @@ dialog .field-error { margin-top: 8px; }
     overflow: auto;
   }
 }
+
+.app-header {grid-template-columns:auto minmax(0,1fr) auto auto}
+.study,.web{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.study-wrap,.web{margin:10px 0;min-width:0}
+.study input{flex:1;min-width:0;width:0}
+.study button{white-space:nowrap}
+.results,#book-list{max-height:44vh;overflow:auto;overflow-wrap:anywhere}
+.results:not(:empty),#book-list{padding:10px;margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.book{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--soft-line);background:transparent;color:var(--ink);padding:10px;overflow-wrap:anywhere}
+.book:hover{background:var(--accent-soft)}
+.book small{display:block}
+#filter-books{width:100%;margin-top:14px}
+@media(max-width:310px){.brand-mark{display:none}.app-header{grid-template-columns:1fr auto auto}h1{font-size:14px}}

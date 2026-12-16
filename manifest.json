@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "对话语义树",
   "short_name": "语义树",
-  "version": "0.7.3",
+  "version": "1.0.0",
   "description": "把当前 ChatGPT 对话整理成可回跳原文的话题树。",
   "minimum_chrome_version": "120",
   "permissions": ["sidePanel", "alarms"],

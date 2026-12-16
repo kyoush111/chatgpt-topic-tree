@@ -209,6 +209,7 @@ export function setHistoryMode(id, mode) {
   if (!HISTORY_MODES.includes(mode)) throw new Error("历史整理方式无效。");
   return write(["conversations"], async ({ conversations }) => {
     const conversation = await result(conversations.get(id)) ?? newConversation(id);
+
     if (conversation.rebuild) throw new Error("请先完成或取消这次从头整理。");
     if (captureState(conversation).historyMode !== mode) {
       conversation.historyMode = mode;
@@ -351,11 +352,12 @@ function verifiedRounds(id, archive) {
   return incoming;
 }
 
-export function importVerifiedHistory(id, archive) {
+export function importVerifiedHistory(id, archive, expectedEpoch) {
   const incoming = verifiedRounds(id, archive);
   return write(["conversations", "rounds", "trees", "versions"], async ({ conversations, rounds, trees, versions }) => {
     const conversation = await result(conversations.get(id));
     if (!conversation?.enabled) throw new Error("请先启用当前对话的整理。");
+    if (expectedEpoch !== undefined && expectedEpoch !== conversation.epoch) throw new Error("整理状态已改变，未覆盖原图。");
     if (conversation.rebuild) throw new Error("请先完成或取消这次从头整理。");
     const oldRounds = await allRounds(rounds, id);
     const oldTree = await result(trees.get(id)) ?? emptyTree(id);
@@ -942,7 +944,7 @@ export function getView(id) {
     const publicRound = (round) => ({
       questionId: round.questionId, answerId: round.answerId,
       revision: round.revision, status: round.status, topicId: round.topicId,
-      questionPreview: round.questionPreview, review: round.review, error: round.error,
+      summary: round.summary, questionPreview: round.questionPreview, review: round.review, error: round.error,
       retryAt: round.failure?.retryAt ?? null,
     });
     const rounds = orderedTurns(await allRounds(stores.rounds, id)).map(publicRound);
@@ -961,5 +963,19 @@ export function getView(id) {
       nodes: tree.nodes.filter((node) => node.active),
       choices: stagedTree.nodes.map(({ id: topicId, title, parentId }) => ({ id: topicId, title, parentId })),
     };
+  });
+}
+
+export function libraryEntries() {
+  return read(["conversations","trees"],async ({conversations,trees})=>{
+    const entries=[];
+    const ids=await result(conversations.getAllKeys());
+    await Promise.all(ids.filter(id=>/^[a-zA-Z0-9_-]{8,128}$/.test(id)).map(async id=>{
+      const c=await result(conversations.get(id));
+      const tree=c.rebuild?.tree ?? await result(trees.get(id));
+      if(!c.nextSequence && !tree?.nodes.length)return;
+      entries.push({id,title:c.title || id,topics:(tree?.nodes ?? []).filter(n=>n.active).map(n=>n.title)});
+    }));
+    return entries.sort((a,b)=>a.title.localeCompare(b.title,"zh"));
   });
 }

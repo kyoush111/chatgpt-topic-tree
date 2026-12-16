@@ -41,6 +41,7 @@ let selectedExperiment = null;
 let experimentMode = "llm-only";
 const expanded = new Set();
 const originalText = new Map();
+let lab = false, query = "";
 const reviewDrafts = new Map();
 
 function el(tag, className, text) {
@@ -91,6 +92,7 @@ function showError(error, context = liveContext()) {
 }
 
 function resetTopicView() {
+  query = "";
   selectedTopic = null;
   selectedExperiment = null;
   section = "topics";
@@ -145,7 +147,9 @@ async function setTracking(enabled, control) {
   control.disabled = true;
   showMessage("");
   try {
-    await call("setCapture", { ...context, enabled });
+    const start = enabled && !view.rounds.length && !view.coverage && view.historyMode === "chronological";
+    const state = await call("setCapture", { ...context, enabled });
+    if (start && state.historyMode === "chronological" && state.enabled && isCurrent(context)) await organizeWeb();
     scheduleRefresh();
   } catch (error) {
     showError(error, context);
@@ -234,7 +238,7 @@ function progressCard(counts, activity) {
     const { messageCount, roundCount, skippedQuestions } = view.coverage;
     const skipped = skippedQuestions ? ` · ${skippedQuestions} 个提问缺少完整文字问答` : "";
     card.append(el("p", "coverage-status",
-      `导出分支已核验 · ${messageCount} 条消息 · ${roundCount} 轮文字问答${skipped}`));
+      `历史分支已核验 · ${messageCount} 条消息 · ${roundCount} 轮文字问答${skipped}`));
     if (view.rebuilding && view.nodes.length) {
       card.append(el("p", "progress-phase", "正在从第一轮重建。新图完成前可继续查看旧图。"));
     }
@@ -255,7 +259,7 @@ function progressCard(counts, activity) {
   else if (view.rebuilding && counts.failed) status = "从头整理遇到失败，请在「待确认」重试或手动归类。";
   else if (view.historyMode === "chronological" && !view.coverage) {
     status = view.history?.result === "limit" ? "补读已到时间上限，可接着补读或导入完整历史。" :
-      "要从第一轮开始，请导入该对话的 ChatGPT 导出文件。";
+      "等待网页核验。也可导入完整历史，或切换到当前页优先。";
   }
   else if (activity?.kind === "hierarchy") status = "正在重整话题层级";
   else if (counts.analyzing) status = counts.analyzing === 1 ? "等待 DeepSeek 回复" : "等待 DeepSeek 返回这批分析";
@@ -296,6 +300,111 @@ function progressCard(counts, activity) {
     card.append(controls);
   }
   return card;
+}
+
+import { libraryEntries } from "./store.js";
+byId("lab").onclick = () => {
+  lab = !lab;
+  byId("lab").textContent = lab ? "隐藏实验工具" : "显示实验工具";
+  dialog.close(); render();
+};
+byId("library").onclick = async () => {
+  const list = byId("book-list"), input = byId("filter-books");
+  list.textContent = "正在读取本地记录…";
+  input.value = "";
+  byId("books").showModal();
+  try {
+    const entries = await libraryEntries();
+    input.oninput = () => {
+      list.replaceChildren();
+      const word = input.value.trim().toLowerCase();
+      for (const {id,title,topics} of entries) {
+        const match = topics.find(t => t.toLowerCase().includes(word));
+        if (!title.toLowerCase().includes(word) && !match) continue;
+        const entry = button(title, "book", async () => {
+          const url = "https://chatgpt.com/c/" + id;
+          const [existing] = await chrome.tabs.query({url:url+"*"});
+          if (existing && new URL(existing.url).pathname === "/c/"+id) await focusSource(existing.id);
+          else await chrome.tabs.create({url});
+          byId("books").close();
+        });
+        entry.append(el("small","muted",topics.length+" 个话题 · "+(match || topics[0] || "尚未归档")));
+        list.append(entry);
+      }
+      if (!list.childElementCount) list.textContent = entries.length ? "没有匹配的对话" : "整理过的对话会保存在这里。";
+    };
+    input.oninput(); input.focus();
+  } catch(e) {list.textContent=e.message;}
+};
+async function organizeWeb() {
+  const context = liveContext();
+  verifyingContext = context; showMessage(""); render();
+  try {
+    if (wideMode) await focusSource(context.tabId);
+    const sample = await call("webOrganize",context);
+    if (isCurrent(context)) showMessage("已核验 "+sample.roundCount+" 轮，正在按顺序整理。");
+  } catch(e) {showError(e,context);}
+  finally {
+    if (verifyingContext === context) verifyingContext = null;
+    scheduleRefresh();
+  }
+}
+function webControl() {
+  const busy = view.webProgress || (verifyingContext && isCurrent(verifyingContext));
+  const box = el("div","web");
+  if (busy) {
+    const p = view.webProgress;
+    box.append(el("span","",p?.issue || (p?.checkingTail ? "正在核对末条消息…" : "正在核验网页历史 · 已读取 "+(p?.pages || 0)+" 页")));
+  } else {
+    const start = button(view.webCheckpoint ? "继续核验并整理" : view.coverage ? "重新核验并重建" : "从网页核验并整理", "secondary small", () => {
+      if (view.nodes.length && !confirm("将从第一轮重新调用模型，完成后替换当前树和手工归类，可能产生费用。继续吗？")) return;
+      void organizeWeb();
+    },"web-start");
+    start.disabled = !pageConnected;
+    box.append(start);
+    if (view.webCheckpoint) box.append(el("small","muted","已保存 "+view.webCheckpoint+" 页"));
+  }
+  return box;
+}
+function studyBar() {
+  const box = el("section","study-wrap"), row = el("div","study"), results = el("div","results");
+  const input = el("input"); input.type="search"; input.placeholder="搜索话题、提问预览和摘要";
+  input.setAttribute("aria-label",input.placeholder); input.dataset.focusKey="study-search"; input.value=query;
+  const rounds = view.displayRounds ?? view.rounds;
+  const topics = new Map(view.nodes.map(n=>[n.id,n]));
+  const draw = () => {
+    query=input.value; results.replaceChildren();
+    const term=query.trim().toLowerCase(); if (!term) return;
+    for(const n of topics.values()) {
+      if ([n.title,...n.summary].join(" ").toLowerCase().includes(term))
+        results.append(button(n.title,"book",()=>{query="";section="topics";revealTopic(n.id,true);}));
+    }
+    rounds.forEach((r,i)=>{
+      if(!topics.has(r.topicId) || !(r.questionPreview+" "+r.summary).toLowerCase().includes(term))return;
+      const item=el("div","round");
+      item.append(el("small","muted","第 "+(i+1)+" 轮 · "+topics.get(r.topicId).title),el("p","question",r.questionPreview));
+      roundBody(r,item);results.append(item);
+    });
+    if(!results.childElementCount) results.textContent="没有匹配项，请换个关键词。";
+  };
+  input.oninput=draw;draw();
+  row.append(input,button("导出笔记","secondary small",()=>{
+    const title=view.title || view.tabTitle || "对话笔记";
+    const lines=["# "+title,"","https://chatgpt.com/c/"+view.conversationId,"","以下为当前已归档话题、摘要与提问预览。"];
+    const seen=new Set();
+    function visit(n,depth) {
+      if(seen.has(n.id))return;seen.add(n.id);
+      lines.push("","#".repeat(Math.min(6,depth+2))+" "+n.title,"",...n.summary,"");
+      rounds.forEach((r,i)=>{if(r.topicId===n.id)lines.push("- 第 "+(i+1)+" 轮　"+r.questionPreview+(r.summary?" — "+r.summary:""));});
+      for(const c of topics.values())if(c.parentId===n.id)visit(c,depth+1);
+    }
+    for(const n of topics.values())if(!topics.has(n.parentId))visit(n,0);
+    for(const n of topics.values())visit(n,0);
+    const a=el("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/markdown;charset=utf-8"}));
+    a.download=title.replace(/[^\p{L}\p{N}_-]/gu,"_").slice(0,60)+"-话题笔记.md";a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  },"notes"));
+  box.append(row,results);return box;
 }
 
 function experimentCard() {
@@ -939,7 +1048,9 @@ function render() {
       counts[phase] += 1;
     }
     nodes.push(conversationHeader());
-    nodes.push(experimentCard());
+    if (lab) nodes.push(experimentCard());
+      if (view.enabled && !view.rebuilding && Number.isInteger(tabId)) nodes.push(webControl());
+      if (view.nodes.length) nodes.push(studyBar());
     if (view.enabled || view.rounds.length) nodes.push(progressCard(counts, activity));
     if (wideMode && !Number.isInteger(tabId)) {
       nodes.push(notice("原对话标签页未打开", "在 Chrome 打开原 ChatGPT 对话后即可回跳原消息。"));
@@ -952,7 +1063,7 @@ function render() {
         button("配置 DeepSeek", "primary", openSettings, "setup-settings")));
     } else if (!view.enabled) {
       nodes.push(notice(view.rounds.length ? "自动整理已暂停" : "整理当前对话",
-        "启用后，已加载和后续完成的文字问答会发送给 DeepSeek。",
+        "默认先核验网页历史，再从第一轮整理。文字问答和话题摘要会发送给 DeepSeek，可能产生 API 费用。",
         trackingButton(true)));
       if (!view.rounds.length) nodes.push(historyModeControl());
     }
@@ -1087,3 +1198,4 @@ try {
   content.setAttribute("aria-busy", "false");
   showError(error);
 }
+
