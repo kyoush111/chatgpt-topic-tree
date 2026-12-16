@@ -28,6 +28,7 @@ function notify(conversationId = null) {
 }
 
 function kick(conversationId) {
+  if (conversationId.startsWith("experiment:")) return;
   if (running.has(conversationId)) {
     rerun.add(conversationId);
     return;
@@ -280,8 +281,8 @@ async function contentRequest(message, sender) {
 const panelCommands = new Set([
   "getView", "saveSettings", "setCapture", "setHistoryMode", "jump", "readOriginal", "retry", "review", "organize",
   "importVerifiedHistory", "cancelVerifiedRebuild",
-  "startExperiment", "stopExperiment", "experimentReport", "verifyWebSample", "webOrganize",
-  "getEmbeddingSettings", "saveEmbeddingSettings", "testEmbedding",
+  "webOrganize",
+  
 ]);
 const contentCommands = new Set([
   "getCaptureState", "captureRounds", "claimHistory", "checkpointHistory", "finishHistory", "webSamplePayload", "webSampleIssue",
@@ -303,16 +304,6 @@ async function panelRequest(message, sender) {
     return settings;
   }
 
-  if (message.type === "getEmbeddingSettings") return getEmbeddingSettings();
-  if (message.type === "saveEmbeddingSettings") return saveEmbeddingSettings(message.settings);
-  if (message.type === "testEmbedding") {
-    const settings = await getEmbeddingSettings();
-    const model = await embeddingConnection(settings.model);
-    const raw = { question: { text: "如何计算矩阵的特征值？" }, answer: { text: "求解特征方程。" } };
-    const vector = await embedRound(raw, model, AbortSignal.timeout(30_000));
-    return { ...model, dimensions: vector.length };
-  }
-
   let tab = await getTab(message.tabId);
   let id = conversationIdForUrl(tab?.url);
   if (message.type === "getView") {
@@ -321,11 +312,11 @@ async function panelRequest(message, sender) {
       const candidates = await chrome.tabs.query({ url: ["https://chatgpt.com/*", "https://chat.openai.com/*"] });
       tab = candidates.find((candidate) => conversationIdForUrl(candidate.url) === id) ?? null;
     }
-    const [view, experiments, webSample, webCheckpoint] = await Promise.all([
-      getView(id), id ? experimentList(id) : [], id ? getWebSample(id) : null, id ? getWebCheckpointCount(id) : 0,
+    const [view, webCheckpoint] = await Promise.all([
+      getView(id), id ? getWebCheckpointCount(id) : 0,
     ]);
     return {
-      ...view, experiments, webSample, webCheckpoint, webProgress: id ? webSampleProgress(tab?.id, id) : null,
+      ...view, webCheckpoint, webProgress: id ? webSampleProgress(tab?.id, id) : null,
       conversationId: id, tabTitle: id ? (tab?.title ?? "") : "",
       sourceTabId: id ? tab?.id ?? null : null, activity: activity.get(id) ?? null,
     };
@@ -346,44 +337,6 @@ async function panelRequest(message, sender) {
       return sample;
     } finally { notify(id); }
   }
-  if (message.type === "verifyWebSample") {
-    try {
-      return await collectWebSample(tab, id);
-    } finally {
-      notify(id);
-    }
-  }
-
-  if (message.type === "startExperiment") {
-    const { method } = message;
-    if (!Object.hasOwn(EXPERIMENT_MODES, method)) throw new Error("请选择有效的实验模式。");
-    if (method !== "embedding-only" && !(await chrome.permissions.contains({ origins: [MODEL_ORIGIN] }))) {
-      throw new Error("请先在模型设置中授权访问 DeepSeek。");
-    }
-    let embedding = null;
-    if (method !== "llm-only") {
-      const settings = await getEmbeddingSettings();
-      embedding = { ...settings, ...await embeddingConnection(settings.model) };
-    }
-    const stored = message.sampleId ? await getWebSample(id, message.sampleId) : null;
-    const runId = await startExperiment(id, stored?.archive ?? message.archive,
-      chrome.runtime.getManifest().version, method, embedding, stored?.summary);
-    kick(runId);
-    notify(id);
-    return { runId };
-  }
-  if (message.type === "stopExperiment" || message.type === "experimentReport") {
-    const { runId } = message;
-    if (typeof runId !== "string" || !/^experiment:[a-f0-9-]{36}$/u.test(runId)) throw new Error("找不到这次实验。");
-    if (message.type === "experimentReport") return experimentReport(id, runId);
-    if (await finishExperiment(runId, "stopped", id)) {
-      cancelWake(runId);
-      running.get(runId)?.abort();
-      notify(id);
-    }
-    return { saved: true };
-  }
-
   if (message.type === "importVerifiedHistory" || message.type === "cancelVerifiedRebuild") {
     const state = message.type === "importVerifiedHistory"
       ? await importVerifiedHistory(id, message.archive) : await cancelVerifiedRebuild(id);
@@ -464,3 +417,4 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   );
   return true;
 });
+

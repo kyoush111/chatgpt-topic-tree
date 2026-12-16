@@ -29,7 +29,6 @@
   <dialog id="settings-dialog" aria-labelledby="settings-title">
     <form id="settings-form">
       <h2 id="settings-title">DeepSeek 设置</h2>
-      <button type="button" class="secondary small" id="lab">显示实验工具</button>
       <p class="muted">整理会把已启用对话的文字问答和话题摘要发送给 DeepSeek。</p>
 
       <label for="api-key">API 密钥</label>
@@ -48,29 +47,6 @@
     </form>
   </dialog>
 
-  <dialog id="embedding-dialog" aria-labelledby="embedding-title">
-    <form id="embedding-form">
-      <h2 id="embedding-title">Ollama 设置</h2>
-      <p class="muted">连接本机 localhost:11434。</p>
-      <label for="embedding-model">Embedding 模型</label>
-      <input id="embedding-model" type="text" autocomplete="off" spellcheck="false" maxlength="120" required>
-      <label for="embedding-top-k">混合组候选数 K</label>
-      <input id="embedding-top-k" type="number" min="1" max="100" step="1" required>
-      <label for="embedding-assign">仅 Embedding 归入已有话题的阈值</label>
-      <input id="embedding-assign" type="number" min="0" max="1" step="any" required>
-      <label for="embedding-parent">仅 Embedding 建立父子关系的阈值</label>
-      <input id="embedding-parent" type="number" min="0" max="1" step="any" required>
-      <label for="embedding-origin">添加到 Ollama 的 OLLAMA_ORIGINS</label>
-      <input id="embedding-origin" type="text" readonly>
-      <p class="muted">在 Windows 的用户环境变量中填入上面的值，再退出并重开 Ollama。</p>
-      <p id="embedding-status" class="muted" role="status" hidden></p>
-      <div class="dialog-actions">
-        <button id="close-embedding" class="secondary" type="button">关闭</button>
-        <button id="test-embedding" class="secondary" type="button">测试 Ollama 连接</button>
-        <button id="save-embedding" class="primary" type="submit">保存</button>
-      </div>
-    </form>
-  </dialog>
   <script type="module" src="panel.js"></script>
 </body>
 </html>

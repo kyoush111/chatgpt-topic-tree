@@ -378,3 +378,36 @@ dialog .field-error { margin-top: 8px; }
 .book small{display:block}
 #filter-books{width:100%;margin-top:14px}
 @media(max-width:310px){.brand-mark{display:none}.app-header{grid-template-columns:1fr auto auto}h1{font-size:14px}}
+
+.manage{font-size:13px;color:var(--muted);margin-block:10px}
+.manage summary{cursor:pointer;padding:5px 0}
+.graph-scroll{height:clamp(230px,47vh,475px);overflow-anchor:none;user-select:none}
+.wide-mode .graph-scroll{height:calc(100vh - 315px)}
+.graph-node.moving{cursor:grabbing;z-index:3;opacity:.85;box-shadow:0 4px 14px #18342445;border-color:var(--accent)}
+.graph-scroll .graph-node{user-select:none}
+.graph-toolbar{row-gap:6px}
+.graph-scroll{position:relative;overflow:clip;isolation:isolate;--canvas:#f7f9fc;--dot:#d7dfeb;background-image:radial-gradient(var(--dot) .85px,transparent 1px),radial-gradient(ellipse at center,#709ee610,transparent 75%);background-size:22px 22px,100% 100%;background-color:var(--canvas);height:clamp(320px,55vh,575px);max-height:unset}
+.graph-world{width:1px;height:1px;will-change:transform}
+.graph-controls{width:100%;gap:4px}
+.graph-control{font-size:12px;border:0;border-radius:7px;background:var(--paper);min-height:29px;padding:3px 9px}
+.graph-control.graph-wide{margin-left:auto}
+.zoom-label{font:12px system-ui;min-width:38px;text-align:center;color:var(--muted)}
+.graph-status{text-align:center;padding:7px}
+.graph-line{stroke-width:2.3;opacity:.7}
+.graph-line.path-active{stroke-width:3.4;opacity:1}
+.graph-cross{opacity:.19;stroke-dasharray:3 7}
+.graph-cross.cross-active{opacity:.85}
+.graph-scroll .graph-node{width:154px;height:66px;left:0;top:0;text-align:left;align-items:flex-start;padding:8px 10px 8px 19px;background:#fff;color:#21304a;border:1px solid #dae2eb;border-radius:15px;box-shadow:0 4px 12px #233b5c0c,0 1px 2px #233b5c0d;cursor:grab;line-height:1.27}
+.graph-node:before{content:"";position:absolute;left:7px;top:16px;bottom:16px;width:4px;border-radius:6px;background:var(--branch)}
+.graph-scroll .graph-node-title{font-size:14px;font-weight:600}
+.graph-node-count{font-size:11px;color:#67788e}
+.graph-scroll .graph-root{background:#143e43;color:white;border-color:#25645e}
+.graph-root .graph-node-count{color:#bce6db}
+.graph-scroll .graph-node:hover,.graph-scroll .graph-node[aria-pressed=true]{border-color:var(--branch);box-shadow:0 0 0 4px color-mix(in srgb,var(--branch) 20%, transparent),0 5px 18px #20365218}
+.graph-scroll .graph-node.moving{opacity:1;cursor:grabbing;box-shadow:0 12px 30px #172e4e38;border-color:var(--branch)}
+@media(prefers-color-scheme:dark){
+.graph-scroll{--canvas:#131d29;--dot:#2e4056}
+.graph-scroll .graph-node{background:#233244;color:#edf4ff;border-color:#3a4d64}
+.graph-scroll .graph-root{background:#164e4a;border-color:#36998f}
+.graph-node-count{color:#b0c2d6}
+}

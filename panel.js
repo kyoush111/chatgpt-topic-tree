@@ -1,7 +1,6 @@
 import { DEFAULT_MODEL, MODEL_ORIGIN } from "./classifier.js";
 import { LIMITS, RELATION_TYPES } from "./domain.js";
 import { extractArchivedConversation } from "./history-import.js";
-import { EMBEDDING_ORIGIN, EXPERIMENT_MODES } from "./embedding.js";
 import { topicGraph } from "./topic-graph.js";
 
 const byId = (id) => document.getElementById(id);
@@ -12,9 +11,6 @@ const settingsError = byId("settings-error");
 const settingsForm = byId("settings-form");
 const keyInput = byId("api-key");
 const modelInput = byId("model");
-const embeddingDialog = byId("embedding-dialog");
-const embeddingForm = byId("embedding-form");
-const embeddingStatus = byId("embedding-status");
 const parameters = new URLSearchParams(location.search);
 const pinnedId = parameters.get("conversation");
 const pinnedTab = Number(parameters.get("source"));
@@ -37,11 +33,9 @@ let historyTask = null;
 let scanProgress = null;
 let importingContext = null;
 let verifyingContext = null;
-let selectedExperiment = null;
-let experimentMode = "llm-only";
 const expanded = new Set();
 const originalText = new Map();
-let lab = false, query = "";
+let query = "";
 const reviewDrafts = new Map();
 
 function el(tag, className, text) {
@@ -94,7 +88,6 @@ function showError(error, context = liveContext()) {
 function resetTopicView() {
   query = "";
   selectedTopic = null;
-  selectedExperiment = null;
   section = "topics";
   graphState = { left: null, top: 0, scale: null };
   jumpTicket += 1;
@@ -303,11 +296,6 @@ function progressCard(counts, activity) {
 }
 
 import { libraryEntries } from "./store.js";
-byId("lab").onclick = () => {
-  lab = !lab;
-  byId("lab").textContent = lab ? "隐藏实验工具" : "显示实验工具";
-  dialog.close(); render();
-};
 byId("library").onclick = async () => {
   const list = byId("book-list"), input = byId("filter-books");
   list.textContent = "正在读取本地记录…";
@@ -407,215 +395,6 @@ function studyBar() {
   box.append(row,results);return box;
 }
 
-function experimentCard() {
-  const card = el("section", "progress-card");
-  card.setAttribute("aria-label", "对照实验");
-  const runs = view.experiments ?? [];
-  const run = runs.find((item) => item.id === selectedExperiment) ?? runs[0];
-  const active = runs.find((item) => item.status === "running");
-  const importing = importingContext && isCurrent(importingContext);
-  const verifying = verifyingContext && isCurrent(verifyingContext);
-  const sample = view.webSample;
-  const header = el("div", "progress-head");
-  header.append(el("h3", "", "对照实验"),
-    button("Ollama 设置", "secondary small", () => void openEmbeddingSettings(), "ollama-settings"));
-  card.append(header);
-  const mode = selectFrom(Object.entries(EXPERIMENT_MODES), experimentMode, (value) => {
-    experimentMode = value;
-    render();
-  });
-  mode.setAttribute("aria-label", "实验模式");
-  mode.dataset.focusKey = "experiment-mode";
-  mode.disabled = Boolean(active || importing || verifying);
-  card.append(mode);
-  if (sample) {
-    card.append(el("p", "coverage-status",
-      `已锁定网页样本 · ${sample.pages} 页 · ${sample.roundCount} 轮完整文字问答`));
-    const edge = el("p", "progress-phase",
-      `首轮「${sample.firstQuestion}」 · 末轮「${sample.lastQuestion}」`);
-    card.append(edge);
-    if (sample.skippedQuestions) card.append(el("p", "progress-phase",
-      `${sample.skippedQuestions} 个提问缺少完整文字问答`));
-  }
-  if (verifying || view.webProgress) {
-    const progress = view.webProgress;
-    const phase = progress?.issue ?? (progress?.checkingTail ? "正在核对网页末条消息。" : progress?.pages ?
-      `已保存 ${progress.pages} 页，正在补读更早记录。` : "正在读取网页历史。");
-    card.append(el("p", "progress-phase", phase));
-  } else if (view.webCheckpoint) {
-    card.append(el("p", "progress-phase", `已保存 ${view.webCheckpoint} 页，可继续核验网页。`));
-  }
-  if (runs.length > 1) {
-    const select = selectFrom(runs.map((item) => [
-      item.id, `${EXPERIMENT_MODES[item.method]} · ${new Date(item.startedAt).toLocaleString("zh-CN", { hour12: false })}`,
-    ]), run.id, (id) => {
-      selectedExperiment = id;
-      render();
-    });
-    select.setAttribute("aria-label", "选择实验记录");
-    select.dataset.focusKey = "choose-experiment";
-    card.append(select);
-  }
-  if (run) {
-    const status = {
-      running: run.processed === run.roundCount ? "正在收尾并保存图谱" : `已处理 ${run.processed} / ${run.roundCount} 轮`,
-      completed: `采集结束 · ${run.roundCount} 轮样本`,
-      stopped: "已停止，可下载当时的记录",
-      blocked: "采集因连接或模型设置停止，可下载已采部分",
-    };
-    card.append(el("p", "progress-phase", `${EXPERIMENT_MODES[run.method]} · ${status[run.status]}`));
-    if (run.status === "running") {
-      const meter = el("progress", "progress-meter");
-      meter.max = run.roundCount;
-      meter.value = run.processed;
-      meter.setAttribute("aria-label", "实验已处理问答");
-      card.append(meter);
-    }
-  } else {
-    if (!sample && !verifying) card.append(el("p", "progress-phase", "先核验当前网页，再用同一份样本跑三组。"));
-  }
-  const actions = el("div", "progress-actions");
-  if (active) {
-    const stop = button("停止采集", "secondary small", () => void experimentAction("stopExperiment", active), "stop-experiment");
-    stop.disabled = !Number.isInteger(tabId);
-    actions.append(stop);
-  } else {
-    const verifyLabel = view.webCheckpoint ? "继续核验网页" : sample ? "重新核验网页" : "核验网页历史";
-    const verify = button(verifyLabel, "secondary small",
-      () => void verifyWebSample(), "verify-web-sample");
-    verify.title = "会重新加载当前对话，从网页读取并核验历史";
-    verify.disabled = !Number.isInteger(tabId) || Boolean(importing || verifying || view.webProgress);
-    actions.append(verify);
-    if (sample) {
-      const replay = button("用网页样本开始采集", "primary small",
-        () => void startWebExperiment(sample.id), "start-web-experiment");
-      replay.disabled = !Number.isInteger(tabId) || Boolean(importing || verifying) ||
-        (experimentMode !== "embedding-only" && !view.settings.hasKey);
-      actions.append(replay);
-    }
-    const start = button(importing ? "正在读取" : "导入 JSON 采集", "secondary small",
-      () => pickArchive("startExperiment", experimentMode), "start-experiment");
-    start.disabled = !Number.isInteger(tabId) || (experimentMode !== "embedding-only" && !view.settings.hasKey) ||
-      Boolean(importing || verifying);
-    actions.append(start);
-  }
-  if (run && run.status !== "running") {
-    const download = button("下载实验记录", "secondary small", () => void experimentAction("experimentReport", run), "download-experiment");
-    download.disabled = !Number.isInteger(tabId);
-    actions.append(download);
-  }
-  card.append(actions);
-  return card;
-}
-
-async function verifyWebSample() {
-  const context = liveContext();
-  verifyingContext = context;
-  showMessage("");
-  render();
-  try {
-    if (wideMode) await focusSource(context.tabId);
-    const sample = await call("verifyWebSample", context);
-    if (isCurrent(context)) {
-      view.webSample = sample;
-      showMessage("已核验并保存网页样本。");
-    }
-  } catch (error) {
-    showError(error, context);
-  } finally {
-    if (verifyingContext === context) verifyingContext = null;
-    if (isCurrent(context)) {
-      render();
-      scheduleRefresh();
-    }
-  }
-}
-
-async function startWebExperiment(sampleId) {
-  const context = liveContext();
-  const method = experimentMode;
-  importingContext = context;
-  render();
-  try {
-    const data = await call("startExperiment", { ...context, method, sampleId });
-    if (isCurrent(context)) {
-      selectedExperiment = data.runId;
-      showMessage(`${EXPERIMENT_MODES[method]}采集已开始。`);
-    }
-  } catch (error) {
-    showError(error, context);
-  } finally {
-    if (importingContext === context) importingContext = null;
-    if (isCurrent(context)) scheduleRefresh();
-  }
-}
-
-async function openEmbeddingSettings() {
-  try {
-    const settings = await call("getEmbeddingSettings");
-    byId("embedding-model").value = settings.model;
-    byId("embedding-top-k").value = settings.topK;
-    byId("embedding-assign").value = settings.assignThreshold;
-    byId("embedding-parent").value = settings.parentThreshold;
-    byId("embedding-origin").value = `chrome-extension://${chrome.runtime.id}`;
-    embeddingStatus.hidden = true;
-    if (!embeddingDialog.open) embeddingDialog.showModal();
-  } catch (error) {
-    showError(error);
-  }
-}
-
-async function saveEmbedding(test) {
-  if (!embeddingForm.reportValidity()) return;
-  const save = byId("save-embedding");
-  const check = byId("test-embedding");
-  if (save.disabled || check.disabled) return;
-  const settings = {
-    model: byId("embedding-model").value, topK: byId("embedding-top-k").valueAsNumber,
-    assignThreshold: byId("embedding-assign").valueAsNumber, parentThreshold: byId("embedding-parent").valueAsNumber,
-  };
-  save.disabled = check.disabled = true;
-  embeddingStatus.hidden = false;
-  embeddingStatus.classList.remove("field-error");
-  embeddingStatus.textContent = test ? "正在测试本机连接…" : "正在保存…";
-  try {
-    if (test && !(await chrome.permissions.request({ origins: [EMBEDDING_ORIGIN] }))) {
-      throw new Error("请允许扩展访问 localhost 后再测试。");
-    }
-    await call("saveEmbeddingSettings", { settings });
-    if (test) {
-      const result = await call("testEmbedding");
-      embeddingStatus.textContent = `已连接 ${result.model}，返回 ${result.dimensions} 维向量。`;
-    } else {
-      embeddingDialog.close();
-      showMessage("已保存 Ollama 设置。");
-    }
-  } catch (error) {
-    embeddingStatus.classList.add("field-error");
-    embeddingStatus.textContent = error.message;
-  } finally {
-    save.disabled = check.disabled = false;
-  }
-}
-
-async function experimentAction(type, run) {
-  const context = liveContext();
-  try {
-    const data = await call(type, { ...context, runId: run.id });
-    if (type === "experimentReport") {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-      const link = el("a");
-      link.href = url;
-      link.download = `topic-tree-${run.method}-${run.dataset.slice(0, 12)}-${run.id.slice(-12)}.json`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 15_000);
-    }
-    scheduleRefresh();
-  } catch (error) {
-    showError(error, context);
-  }
-}
-
 function pickArchive(command, method) {
   const context = liveContext();
   const input = el("input");
@@ -647,8 +426,7 @@ async function importArchive(files, context, command, method) {
     if (!isCurrent(context)) return;
     const data = await call(command, { ...context, archive, method });
     if (isCurrent(context)) {
-      if (command === "startExperiment") selectedExperiment = data.runId;
-      showMessage(command === "startExperiment" ? `${EXPERIMENT_MODES[method]}采集已开始。` : "已核验导出分支，正在从第一轮整理。");
+      showMessage("已核验导出分支，正在从第一轮整理。");
     }
   } catch (error) {
     showError(error, context);
@@ -757,7 +535,7 @@ function makeTabs(count) {
 
 function revealTopic(nodeId, throughRelation = false) {
   selectedTopic = nodeId;
-  if (throughRelation) graphState.left = null;
+  if (throughRelation) graphState.center = true;
   render();
   if (throughRelation) {
     const heading = byId("selected-topic-title");
@@ -1048,10 +826,19 @@ function render() {
       counts[phase] += 1;
     }
     nodes.push(conversationHeader());
-    if (lab) nodes.push(experimentCard());
-      if (view.enabled && !view.rebuilding && Number.isInteger(tabId)) nodes.push(webControl());
+    
+      const compact = view.nodes.length && !view.rebuilding && !view.webProgress && !verifyingContext;
+      if (view.enabled && !view.rebuilding && Number.isInteger(tabId) && !compact) nodes.push(webControl());
       if (view.nodes.length) nodes.push(studyBar());
-    if (view.enabled || view.rounds.length) nodes.push(progressCard(counts, activity));
+    if (compact) {
+        const info = el("details","manage");
+        info.open = Boolean(graphState.manage);
+        info.ontoggle = () => { if(info.isConnected) graphState.manage = info.open; };
+        const label = activity ? "正在整理" : counts.failed ? "有失败问答" : !view.enabled ? "已暂停" : "整理进度";
+        info.append(el("summary","",label+" · "+counts.filed+" / "+view.rounds.length+" 轮 · "+view.nodes.length+" 个话题"+(view.coverage?"":" · 未核验")));
+        if(view.enabled && Number.isInteger(tabId)) info.append(webControl());
+        info.append(progressCard(counts, activity)); nodes.push(info);
+      } else if (view.enabled || view.rounds.length) nodes.push(progressCard(counts, activity));
     if (wideMode && !Number.isInteger(tabId)) {
       nodes.push(notice("原对话标签页未打开", "在 Chrome 打开原 ChatGPT 对话后即可回跳原消息。"));
     }
@@ -1081,7 +868,7 @@ function render() {
         const hierarchyStatus = showOrganizer && (view.hierarchyError ??
           (!view.hierarchyReady ? "待整理概念层级" : ""));
         nodes.push(topicGraph({
-          topics: view.nodes, relations: view.relations, conversationTitle: view.title || view.tabTitle,
+          conversationId:view.conversationId, topics: view.nodes, relations: view.relations, conversationTitle: view.title || view.tabTitle,
           outline: view.outline,
           selected: selected.id, state: graphState, onSelect: revealTopic,
           onOrganize: showOrganizer ? () => void reorganize() : null,
@@ -1152,12 +939,6 @@ async function saveSettings(removeKey = false) {
 }
 
 byId("settings-button").addEventListener("click", openSettings);
-byId("close-embedding").addEventListener("click", () => embeddingDialog.close());
-byId("test-embedding").addEventListener("click", () => void saveEmbedding(true));
-embeddingForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  void saveEmbedding(false);
-});
 byId("close-settings").addEventListener("click", () => dialog.close());
 byId("remove-key").addEventListener("click", () => void saveSettings(true));
 dialog.addEventListener("close", () => { keyInput.value = ""; });
