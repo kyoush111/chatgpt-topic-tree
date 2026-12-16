@@ -1,0 +1,1264 @@
+{
+  "llm-only": {
+    "model": "deepseek-flash",
+    "embedding": null,
+    "nodes": [
+      {
+        "id": 1,
+        "title": "用AI辅助高等代数学习",
+        "parent": null,
+        "count": 34,
+        "rank": null
+      },
+      {
+        "id": 2,
+        "title": "数域概念与线性方程组的数域推广",
+        "parent": 28,
+        "count": 1,
+        "rank": 1
+      },
+      {
+        "id": 3,
+        "title": "n元排列与逆序数",
+        "parent": 32,
+        "count": 14,
+        "rank": 8
+      },
+      {
+        "id": 4,
+        "title": "n阶行列式的定义",
+        "parent": 32,
+        "count": 18,
+        "rank": 9
+      },
+      {
+        "id": 5,
+        "title": "代数余子式与代数余子式矩阵",
+        "parent": 32,
+        "count": 3,
+        "rank": 10
+      },
+      {
+        "id": 6,
+        "title": "线性方程组代入消元法",
+        "parent": 28,
+        "count": 1,
+        "rank": 2
+      },
+      {
+        "id": 7,
+        "title": "拉格朗日恒等式与叉积模长",
+        "parent": 35,
+        "count": 1,
+        "rank": 24
+      },
+      {
+        "id": 8,
+        "title": "参数化冗余与平面自由度",
+        "parent": 34,
+        "count": 4,
+        "rank": 19
+      },
+      {
+        "id": 9,
+        "title": "三平面交于一点的充要条件",
+        "parent": 34,
+        "count": 1,
+        "rank": 20
+      },
+      {
+        "id": 10,
+        "title": "旋转曲面方程的建立方法",
+        "parent": 35,
+        "count": 1,
+        "rank": 25
+      },
+      {
+        "id": 11,
+        "title": "坐标变换与正交矩阵",
+        "parent": 35,
+        "count": 10,
+        "rank": 26
+      },
+      {
+        "id": 12,
+        "title": "平面束的表示定理",
+        "parent": 34,
+        "count": 1,
+        "rank": 21
+      },
+      {
+        "id": 13,
+        "title": "空间直线在坐标平面上的正投影",
+        "parent": 34,
+        "count": 1,
+        "rank": 22
+      },
+      {
+        "id": 14,
+        "title": "刚体运动的平移-旋转分解",
+        "parent": 35,
+        "count": 1,
+        "rank": 27
+      },
+      {
+        "id": 15,
+        "title": "右旋与右手定则",
+        "parent": 35,
+        "count": 2,
+        "rank": 28
+      },
+      {
+        "id": 16,
+        "title": "范德蒙德行列式",
+        "parent": 33,
+        "count": 11,
+        "rank": 13
+      },
+      {
+        "id": 17,
+        "title": "分块三角行列式的乘积公式",
+        "parent": 33,
+        "count": 1,
+        "rank": 14
+      },
+      {
+        "id": 18,
+        "title": "拉普拉斯展开定理",
+        "parent": 32,
+        "count": 3,
+        "rank": 11
+      },
+      {
+        "id": 19,
+        "title": "高阶行列式解法选择原则",
+        "parent": 33,
+        "count": 4,
+        "rank": 15
+      },
+      {
+        "id": 20,
+        "title": "经典行列式类型与解题思想",
+        "parent": 33,
+        "count": 2,
+        "rank": 16
+      },
+      {
+        "id": 21,
+        "title": "线性相关与线性无关的判定与证明",
+        "parent": 31,
+        "count": 9,
+        "rank": 30
+      },
+      {
+        "id": 22,
+        "title": "行秩等于列秩的高斯消元证明",
+        "parent": 31,
+        "count": 10,
+        "rank": 31
+      },
+      {
+        "id": 23,
+        "title": "线性映射的核与像",
+        "parent": 31,
+        "count": 7,
+        "rank": 32
+      },
+      {
+        "id": 24,
+        "title": "增广矩阵列变换对解集的影响",
+        "parent": 28,
+        "count": 1,
+        "rank": 3
+      },
+      {
+        "id": 25,
+        "title": "含参数线性方程组的分类讨论",
+        "parent": 28,
+        "count": 3,
+        "rank": 4
+      },
+      {
+        "id": 26,
+        "title": "齐次与非齐次线性方程组解的性质",
+        "parent": 28,
+        "count": 1,
+        "rank": 5
+      },
+      {
+        "id": 27,
+        "title": "线性空间概念体系",
+        "parent": 31,
+        "count": 1,
+        "rank": 33
+      },
+      {
+        "id": 28,
+        "title": "线性方程组与数域",
+        "parent": null,
+        "count": 0,
+        "rank": 0
+      },
+      {
+        "id": 29,
+        "title": "行列式理论",
+        "parent": null,
+        "count": 0,
+        "rank": 6
+      },
+      {
+        "id": 30,
+        "title": "向量与空间解析几何",
+        "parent": null,
+        "count": 0,
+        "rank": 17
+      },
+      {
+        "id": 31,
+        "title": "线性空间与线性映射",
+        "parent": null,
+        "count": 0,
+        "rank": 29
+      },
+      {
+        "id": 32,
+        "title": "行列式的定义与展开",
+        "parent": 29,
+        "count": 0,
+        "rank": 7
+      },
+      {
+        "id": 33,
+        "title": "行列式的计算与经典类型",
+        "parent": 29,
+        "count": 0,
+        "rank": 12
+      },
+      {
+        "id": 34,
+        "title": "平面与直线的方程",
+        "parent": 30,
+        "count": 0,
+        "rank": 18
+      },
+      {
+        "id": 35,
+        "title": "曲面与坐标变换",
+        "parent": 30,
+        "count": 0,
+        "rank": 23
+      }
+    ],
+    "links": [
+      {
+        "source": 1,
+        "target": 2,
+        "type": "prerequisite"
+      },
+      {
+        "source": 1,
+        "target": 3,
+        "type": "prerequisite"
+      },
+      {
+        "source": 3,
+        "target": 1,
+        "type": "related"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "type": "prerequisite"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "type": "related"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "type": "prerequisite"
+      },
+      {
+        "source": 5,
+        "target": 4,
+        "type": "related"
+      },
+      {
+        "source": 6,
+        "target": 4,
+        "type": "comparison"
+      },
+      {
+        "source": 6,
+        "target": 1,
+        "type": "comparison"
+      },
+      {
+        "source": 7,
+        "target": 4,
+        "type": "related"
+      },
+      {
+        "source": 6,
+        "target": 8,
+        "type": "related"
+      },
+      {
+        "source": 4,
+        "target": 9,
+        "type": "prerequisite"
+      },
+      {
+        "source": 9,
+        "target": 8,
+        "type": "related"
+      },
+      {
+        "source": 7,
+        "target": 10,
+        "type": "related"
+      },
+      {
+        "source": 10,
+        "target": 8,
+        "type": "related"
+      },
+      {
+        "source": 11,
+        "target": 4,
+        "type": "related"
+      },
+      {
+        "source": 11,
+        "target": 8,
+        "type": "related"
+      },
+      {
+        "source": 9,
+        "target": 12,
+        "type": "related"
+      },
+      {
+        "source": 12,
+        "target": 8,
+        "type": "related"
+      },
+      {
+        "source": 12,
+        "target": 13,
+        "type": "related"
+      },
+      {
+        "source": 11,
+        "target": 14,
+        "type": "prerequisite"
+      },
+      {
+        "source": 15,
+        "target": 14,
+        "type": "prerequisite"
+      },
+      {
+        "source": 15,
+        "target": 11,
+        "type": "related"
+      },
+      {
+        "source": 14,
+        "target": 11,
+        "type": "related"
+      },
+      {
+        "source": 4,
+        "target": 16,
+        "type": "prerequisite"
+      },
+      {
+        "source": 16,
+        "target": 4,
+        "type": "related"
+      },
+      {
+        "source": 6,
+        "target": 16,
+        "type": "related"
+      },
+      {
+        "source": 3,
+        "target": 16,
+        "type": "related"
+      },
+      {
+        "source": 4,
+        "target": 17,
+        "type": "prerequisite"
+      },
+      {
+        "source": 17,
+        "target": 5,
+        "type": "related"
+      },
+      {
+        "source": 17,
+        "target": 18,
+        "type": "related"
+      },
+      {
+        "source": 5,
+        "target": 18,
+        "type": "prerequisite"
+      },
+      {
+        "source": 4,
+        "target": 18,
+        "type": "prerequisite"
+      },
+      {
+        "source": 19,
+        "target": 16,
+        "type": "related"
+      },
+      {
+        "source": 18,
+        "target": 19,
+        "type": "prerequisite"
+      },
+      {
+        "source": 17,
+        "target": 19,
+        "type": "related"
+      },
+      {
+        "source": 19,
+        "target": 20,
+        "type": "related"
+      },
+      {
+        "source": 17,
+        "target": 20,
+        "type": "related"
+      },
+      {
+        "source": 20,
+        "target": 16,
+        "type": "related"
+      },
+      {
+        "source": 19,
+        "target": 18,
+        "type": "related"
+      },
+      {
+        "source": 4,
+        "target": 21,
+        "type": "prerequisite"
+      },
+      {
+        "source": 18,
+        "target": 21,
+        "type": "related"
+      },
+      {
+        "source": 4,
+        "target": 21,
+        "type": "related"
+      },
+      {
+        "source": 21,
+        "target": 22,
+        "type": "prerequisite"
+      },
+      {
+        "source": 4,
+        "target": 22,
+        "type": "prerequisite"
+      },
+      {
+        "source": 22,
+        "target": 21,
+        "type": "related"
+      },
+      {
+        "source": 21,
+        "target": 23,
+        "type": "prerequisite"
+      },
+      {
+        "source": 22,
+        "target": 4,
+        "type": "related"
+      },
+      {
+        "source": 18,
+        "target": 4,
+        "type": "related"
+      },
+      {
+        "source": 5,
+        "target": 4,
+        "type": "prerequisite"
+      },
+      {
+        "source": 23,
+        "target": 21,
+        "type": "related"
+      },
+      {
+        "source": 22,
+        "target": 24,
+        "type": "related"
+      },
+      {
+        "source": 23,
+        "target": 24,
+        "type": "related"
+      },
+      {
+        "source": 25,
+        "target": 6,
+        "type": "related"
+      },
+      {
+        "source": 25,
+        "target": 24,
+        "type": "related"
+      },
+      {
+        "source": 22,
+        "target": 23,
+        "type": "related"
+      },
+      {
+        "source": 25,
+        "target": 26,
+        "type": "related"
+      },
+      {
+        "source": 23,
+        "target": 26,
+        "type": "related"
+      },
+      {
+        "source": 23,
+        "target": 27,
+        "type": "related"
+      },
+      {
+        "source": 27,
+        "target": 21,
+        "type": "related"
+      },
+      {
+        "source": 11,
+        "target": 27,
+        "type": "related"
+      }
+    ]
+  },
+  "llm-embedding": {
+    "model": "deepseek-flash",
+    "embedding": {
+      "model": "nomic-embed-text:latest",
+      "topK": 8,
+      "assignThreshold": 0.88,
+      "parentThreshold": 0.82,
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+      "input": {
+        "strategy": "question-answer-head-tail-utf8-v1",
+        "prefix": "clustering:",
+        "questionBytes": 512,
+        "answerBytes": 1024,
+        "numGpu": 0
+      },
+      "hierarchy": "llm"
+    },
+    "nodes": [
+      {
+        "id": 1,
+        "title": "用AI辅助高等代数学习",
+        "parent": null,
+        "count": 30,
+        "rank": null
+      },
+      {
+        "id": 2,
+        "title": "映射的乘法与复合",
+        "parent": 1,
+        "count": 2,
+        "rank": null
+      },
+      {
+        "id": 3,
+        "title": "幂集基数与二进制小数",
+        "parent": null,
+        "count": 5,
+        "rank": null
+      },
+      {
+        "id": 4,
+        "title": "数域与线性方程组的数域选择",
+        "parent": 1,
+        "count": 1,
+        "rank": null
+      },
+      {
+        "id": 5,
+        "title": "n元排列与逆序数",
+        "parent": 36,
+        "count": 30,
+        "rank": 1
+      },
+      {
+        "id": 6,
+        "title": "代数余子式与代数余子式矩阵",
+        "parent": 41,
+        "count": 6,
+        "rank": 3
+      },
+      {
+        "id": 7,
+        "title": "拉格朗日恒等式与叉积模长",
+        "parent": null,
+        "count": 1,
+        "rank": null
+      },
+      {
+        "id": 8,
+        "title": "平面方程的参数冗余与自由度",
+        "parent": 39,
+        "count": 4,
+        "rank": 23
+      },
+      {
+        "id": 9,
+        "title": "三平面交于一点的充要条件",
+        "parent": 39,
+        "count": 1,
+        "rank": 24
+      },
+      {
+        "id": 10,
+        "title": "旋转曲面方程的建立",
+        "parent": 39,
+        "count": 1,
+        "rank": 27
+      },
+      {
+        "id": 11,
+        "title": "坐标变换与正交矩阵",
+        "parent": 39,
+        "count": 3,
+        "rank": 28
+      },
+      {
+        "id": 12,
+        "title": "坐标变换公式与正交矩阵",
+        "parent": 39,
+        "count": 8,
+        "rank": 29
+      },
+      {
+        "id": 13,
+        "title": "平面束的表示定理",
+        "parent": 39,
+        "count": 1,
+        "rank": 25
+      },
+      {
+        "id": 14,
+        "title": "空间直线在坐标平面上的投影",
+        "parent": 39,
+        "count": 2,
+        "rank": 26
+      },
+      {
+        "id": 15,
+        "title": "刚体运动的平移-旋转分解",
+        "parent": 39,
+        "count": 1,
+        "rank": 30
+      },
+      {
+        "id": 16,
+        "title": "右旋与右手定则",
+        "parent": 39,
+        "count": 2,
+        "rank": 31
+      },
+      {
+        "id": 17,
+        "title": "范德蒙德行列式",
+        "parent": 42,
+        "count": 3,
+        "rank": 8
+      },
+      {
+        "id": 18,
+        "title": "范德蒙德行列式的变形与多项式插值",
+        "parent": 42,
+        "count": 8,
+        "rank": 9
+      },
+      {
+        "id": 19,
+        "title": "分块三角行列式的乘积公式",
+        "parent": 41,
+        "count": 2,
+        "rank": 6
+      },
+      {
+        "id": 20,
+        "title": "拉普拉斯展开定理",
+        "parent": 41,
+        "count": 1,
+        "rank": 4
+      },
+      {
+        "id": 21,
+        "title": "行列式按行（列）展开定理的证明",
+        "parent": 41,
+        "count": 1,
+        "rank": 5
+      },
+      {
+        "id": 22,
+        "title": "高阶行列式解法选择原则",
+        "parent": 42,
+        "count": 2,
+        "rank": 12
+      },
+      {
+        "id": 23,
+        "title": "经典行列式类型与解题思想分类",
+        "parent": 42,
+        "count": 1,
+        "rank": 11
+      },
+      {
+        "id": 24,
+        "title": "循环行列式的求解",
+        "parent": 42,
+        "count": 1,
+        "rank": 10
+      },
+      {
+        "id": 25,
+        "title": "线性相关与线性无关的判定与证明",
+        "parent": 37,
+        "count": 5,
+        "rank": 14
+      },
+      {
+        "id": 26,
+        "title": "正交向量组的线性表出",
+        "parent": 1,
+        "count": 1,
+        "rank": null
+      },
+      {
+        "id": 27,
+        "title": "向量组的秩与矩阵的秩",
+        "parent": 37,
+        "count": 2,
+        "rank": 15
+      },
+      {
+        "id": 28,
+        "title": "行秩等于列秩的高斯消元证明",
+        "parent": 37,
+        "count": 11,
+        "rank": 16
+      },
+      {
+        "id": 29,
+        "title": "核与像及秩-零度定理",
+        "parent": 40,
+        "count": 2,
+        "rank": 35
+      },
+      {
+        "id": 30,
+        "title": "齐次线性方程组解空间与基础解系",
+        "parent": 38,
+        "count": 3,
+        "rank": 19
+      },
+      {
+        "id": 31,
+        "title": "增广矩阵列变换对解集的影响",
+        "parent": 37,
+        "count": 1,
+        "rank": 17
+      },
+      {
+        "id": 32,
+        "title": "含参数线性方程组的求解与讨论",
+        "parent": 38,
+        "count": 2,
+        "rank": 21
+      },
+      {
+        "id": 33,
+        "title": "基础解系的求法与阶梯形矩阵选择",
+        "parent": 38,
+        "count": 1,
+        "rank": 20
+      },
+      {
+        "id": 34,
+        "title": "矩阵作为线性映射与核",
+        "parent": 40,
+        "count": 1,
+        "rank": 34
+      },
+      {
+        "id": 35,
+        "title": "线性空间概念体系与结构",
+        "parent": 40,
+        "count": 1,
+        "rank": 33
+      },
+      {
+        "id": 36,
+        "title": "行列式理论",
+        "parent": null,
+        "count": 0,
+        "rank": 0
+      },
+      {
+        "id": 37,
+        "title": "线性相关性与矩阵的秩",
+        "parent": null,
+        "count": 0,
+        "rank": 13
+      },
+      {
+        "id": 38,
+        "title": "线性方程组解结构",
+        "parent": null,
+        "count": 0,
+        "rank": 18
+      },
+      {
+        "id": 39,
+        "title": "空间解析几何与坐标变换",
+        "parent": null,
+        "count": 0,
+        "rank": 22
+      },
+      {
+        "id": 40,
+        "title": "线性空间与线性映射",
+        "parent": null,
+        "count": 0,
+        "rank": 32
+      },
+      {
+        "id": 41,
+        "title": "行列式展开与降阶",
+        "parent": 36,
+        "count": 0,
+        "rank": 2
+      },
+      {
+        "id": 42,
+        "title": "特殊行列式类型",
+        "parent": 36,
+        "count": 0,
+        "rank": 7
+      }
+    ],
+    "links": [
+      {
+        "source": 2,
+        "target": 1,
+        "type": "related"
+      },
+      {
+        "source": 1,
+        "target": 3,
+        "type": "related"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "type": "related"
+      },
+      {
+        "source": 1,
+        "target": 5,
+        "type": "prerequisite"
+      },
+      {
+        "source": 5,
+        "target": 1,
+        "type": "related"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "type": "prerequisite"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "type": "related"
+      },
+      {
+        "source": 6,
+        "target": 5,
+        "type": "prerequisite"
+      },
+      {
+        "source": 4,
+        "target": 8,
+        "type": "related"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "type": "related"
+      },
+      {
+        "source": 5,
+        "target": 9,
+        "type": "related"
+      },
+      {
+        "source": 10,
+        "target": 8,
+        "type": "related"
+      },
+      {
+        "source": 8,
+        "target": 11,
+        "type": "related"
+      },
+      {
+        "source": 6,
+        "target": 11,
+        "type": "related"
+      },
+      {
+        "source": 10,
+        "target": 12,
+        "type": "related"
+      },
+      {
+        "source": 13,
+        "target": 9,
+        "type": "related"
+      },
+      {
+        "source": 13,
+        "target": 8,
+        "type": "related"
+      },
+      {
+        "source": 14,
+        "target": 8,
+        "type": "related"
+      },
+      {
+        "source": 8,
+        "target": 12,
+        "type": "related"
+      },
+      {
+        "source": 15,
+        "target": 12,
+        "type": "related"
+      },
+      {
+        "source": 16,
+        "target": 15,
+        "type": "related"
+      },
+      {
+        "source": 16,
+        "target": 12,
+        "type": "related"
+      },
+      {
+        "source": 15,
+        "target": 12,
+        "type": "comparison"
+      },
+      {
+        "source": 12,
+        "target": 11,
+        "type": "related"
+      },
+      {
+        "source": 6,
+        "target": 17,
+        "type": "related"
+      },
+      {
+        "source": 5,
+        "target": 18,
+        "type": "prerequisite"
+      },
+      {
+        "source": 18,
+        "target": 6,
+        "type": "related"
+      },
+      {
+        "source": 5,
+        "target": 17,
+        "type": "prerequisite"
+      },
+      {
+        "source": 17,
+        "target": 18,
+        "type": "prerequisite"
+      },
+      {
+        "source": 5,
+        "target": 19,
+        "type": "prerequisite"
+      },
+      {
+        "source": 6,
+        "target": 19,
+        "type": "related"
+      },
+      {
+        "source": 19,
+        "target": 20,
+        "type": "related"
+      },
+      {
+        "source": 6,
+        "target": 20,
+        "type": "prerequisite"
+      },
+      {
+        "source": 18,
+        "target": 17,
+        "type": "prerequisite"
+      },
+      {
+        "source": 19,
+        "target": 21,
+        "type": "related"
+      },
+      {
+        "source": 6,
+        "target": 21,
+        "type": "prerequisite"
+      },
+      {
+        "source": 22,
+        "target": 6,
+        "type": "related"
+      },
+      {
+        "source": 21,
+        "target": 22,
+        "type": "prerequisite"
+      },
+      {
+        "source": 22,
+        "target": 23,
+        "type": "related"
+      },
+      {
+        "source": 23,
+        "target": 17,
+        "type": "related"
+      },
+      {
+        "source": 6,
+        "target": 23,
+        "type": "prerequisite"
+      },
+      {
+        "source": 17,
+        "target": 24,
+        "type": "prerequisite"
+      },
+      {
+        "source": 5,
+        "target": 25,
+        "type": "prerequisite"
+      },
+      {
+        "source": 1,
+        "target": 26,
+        "type": "related"
+      },
+      {
+        "source": 1,
+        "target": 27,
+        "type": "prerequisite"
+      },
+      {
+        "source": 25,
+        "target": 1,
+        "type": "prerequisite"
+      },
+      {
+        "source": 1,
+        "target": 28,
+        "type": "related"
+      },
+      {
+        "source": 25,
+        "target": 28,
+        "type": "prerequisite"
+      },
+      {
+        "source": 28,
+        "target": 25,
+        "type": "related"
+      },
+      {
+        "source": 5,
+        "target": 25,
+        "type": "related"
+      },
+      {
+        "source": 28,
+        "target": 29,
+        "type": "related"
+      },
+      {
+        "source": 28,
+        "target": 6,
+        "type": "related"
+      },
+      {
+        "source": 25,
+        "target": 30,
+        "type": "prerequisite"
+      },
+      {
+        "source": 28,
+        "target": 30,
+        "type": "related"
+      },
+      {
+        "source": 31,
+        "target": 28,
+        "type": "related"
+      },
+      {
+        "source": 31,
+        "target": 32,
+        "type": "related"
+      },
+      {
+        "source": 33,
+        "target": 28,
+        "type": "related"
+      },
+      {
+        "source": 30,
+        "target": 25,
+        "type": "related"
+      },
+      {
+        "source": 29,
+        "target": 30,
+        "type": "related"
+      },
+      {
+        "source": 33,
+        "target": 34,
+        "type": "related"
+      },
+      {
+        "source": 27,
+        "target": 26,
+        "type": "related"
+      },
+      {
+        "source": 27,
+        "target": 28,
+        "type": "related"
+      },
+      {
+        "source": 35,
+        "target": 30,
+        "type": "related"
+      },
+      {
+        "source": 25,
+        "target": 35,
+        "type": "prerequisite"
+      },
+      {
+        "source": 35,
+        "target": 11,
+        "type": "related"
+      }
+    ]
+  },
+  "embedding-only": {
+    "model": null,
+    "embedding": {
+      "model": "nomic-embed-text:latest",
+      "topK": 8,
+      "assignThreshold": 0.88,
+      "parentThreshold": 0.82,
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+      "input": {
+        "strategy": "question-answer-head-tail-utf8-v1",
+        "prefix": "clustering:",
+        "questionBytes": 512,
+        "answerBytes": 1024,
+        "numGpu": 0
+      },
+      "hierarchy": "cosine-size-ordered-depth-3-v1"
+    },
+    "nodes": [
+      {
+        "id": 1,
+        "title": "第 1 轮话题",
+        "parent": null,
+        "count": 132,
+        "rank": 0
+      },
+      {
+        "id": 2,
+        "title": "第 7 轮话题",
+        "parent": 1,
+        "count": 1,
+        "rank": 3
+      },
+      {
+        "id": 3,
+        "title": "第 38 轮话题",
+        "parent": 1,
+        "count": 1,
+        "rank": 4
+      },
+      {
+        "id": 4,
+        "title": "第 65 轮话题",
+        "parent": 1,
+        "count": 13,
+        "rank": 1
+      },
+      {
+        "id": 5,
+        "title": "第 66 轮话题",
+        "parent": 4,
+        "count": 1,
+        "rank": 5
+      },
+      {
+        "id": 6,
+        "title": "第 134 轮话题",
+        "parent": 1,
+        "count": 2,
+        "rank": 2
+      }
+    ],
+    "links": []
+  }
+}
