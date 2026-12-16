@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "对话语义树",
+  "short_name": "语义树",
+  "version": "0.7.3",
+  "description": "把当前 ChatGPT 对话整理成可回跳原文的话题树。",
+  "minimum_chrome_version": "120",
+  "permissions": ["sidePanel", "alarms"],
+  "host_permissions": ["https://chatgpt.com/*", "https://chat.openai.com/*"],
+  "optional_host_permissions": ["https://api.deepseek.com/*", "http://localhost/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "action": {
+    "default_title": "打开对话语义树",
+    "default_icon": { "16": "icons/tree-16.png", "32": "icons/tree-32.png" }
+  },
+  "icons": {
+    "16": "icons/tree-16.png",
+    "32": "icons/tree-32.png",
+    "48": "icons/tree-48.png",
+    "128": "icons/tree-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"],
+      "js": ["web-sample-main.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"],
+      "js": ["web-sample-bridge.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"],
+      "js": ["shared-route.js", "capture.js"],
+      "css": ["highlight.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

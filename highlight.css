@@ -1,0 +1,5 @@
+.topic-tree-message-highlight {
+  outline: 2px solid #299978 !important;
+  outline-offset: 5px !important;
+  border-radius: 8px;
+}
